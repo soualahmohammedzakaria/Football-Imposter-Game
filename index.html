@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Imposter Game</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #222;
+        color: white;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    h1 {
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .container {
+        width: 85%;
+        max-width: 420px;
+        background: #333;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.4);
+    }
+
+    label {
+        display: block;
+        margin-top: 12px;
+        font-weight: bold;
+    }
+
+    input, select, button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 8px;
+        border-radius: 8px;
+        border: none;
+        font-size: 1rem;
+        box-sizing: border-box;
+    }
+
+    button {
+        background: #1e90ff;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #0077e6;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .result-box {
+        text-align: center;
+        padding: 20px;
+        background: #444;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+
+    .title {
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 500px) {
+        .container {
+            width: 90%;
+            padding: 16px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            font-size: 0.95rem;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<h1>⚽ Football Imposter Game</h1>
+
+<div class="container" id="setupScreen">
+    <label>Number of players:</label>
+    <input type="number" id="numPlayers" min="3" value="3">
+
+    <label>Game mode:</label>
+    <select id="gameMode">
+        <option value="imposter">Imposter</option>
+        <option value="close">Close Player</option>
+    </select>
+
+    <button id="startBtn">Start Game</button>
+</div>
+
+<div class="container hidden" id="gameScreen">
+    <div id="playerDisplay" class="result-box">
+        <div class="title" id="playerNumber"></div>
+        <button id="showResultBtn">Show result</button>
+        <div id="result" class="hidden"></div>
+        <button id="nextBtn" class="hidden">Next Player</button>
+    </div>
+</div>
+
+<div class="container hidden" id="endScreen">
+    <button onclick="location.reload()">Start New Game</button>
+</div>
+
+<script>
+const players = [
+    "Cristiano Ronaldo", "Lionel Messi", "Kylian Mbappé", "Erling Haaland", "Neymar Jr",
+    "Robert Lewandowski", "Vinicius Jr", "Jude Bellingham", "Kevin De Bruyne", "Harry Kane",
+    "Mohamed Salah", "Sadio Mané", "Antoine Griezmann", "Luka Modric", "Toni Kroos",
+    "Phil Foden", "Bukayo Saka", "Cole Palmer", "Julian Alvarez", "Rodri",
+    "Achraf Hakimi", "Riyad Mahrez", "Sofiane Feghouli", "Ismaël Bennacer",
+    "Yacine Brahimi", "Saïd Benrahma", "Ramy Bensebaini", "Islam Slimani",
+    "Theo Hernandez", "Marcus Rashford", "Ousmane Dembélé", "João Félix",
+    "Ferran Torres", "Pedri", "Gavi", "Karim Benzema", "Marco Reus",
+    "Heung-min Son", "Bruno Fernandes", "Paulo Dybala", "Martin Ødegaard",
+    "Federico Valverde", "Declan Rice", "Joshua Kimmich", "Bernardo Silva",
+    "Gabriel Martinelli", "Randal Kolo Muani", "Victor Osimhen", "Lautaro Martinez"
+];
+
+let assignedPlayer = "";
+let fakePlayer = "";
+let current = 1;
+let totalPlayers = 0;
+let mode = "";
+let imposterIndex = 1;
+
+function getRandomPlayer() {
+    return players[Math.floor(Math.random() * players.length)];
+}
+
+document.getElementById("startBtn").onclick = () => {
+    totalPlayers = parseInt(document.getElementById("numPlayers").value);
+    mode = document.getElementById("gameMode").value;
+
+    if (totalPlayers < 3) {
+        alert("Minimum 3 players!");
+        return;
+    }
+
+    assignedPlayer = getRandomPlayer();
+
+    fakePlayer = getRandomPlayer();
+    while (fakePlayer === assignedPlayer) {
+        fakePlayer = getRandomPlayer();
+    }
+
+    imposterIndex = Math.floor(Math.random() * totalPlayers) + 1;
+
+    document.getElementById("setupScreen").classList.add("hidden");
+    document.getElementById("gameScreen").classList.remove("hidden");
+
+    showPlayer();
+};
+
+function showPlayer() {
+    document.getElementById("playerNumber").textContent =
+        `Player ${current}`;
+    document.getElementById("result").classList.add("hidden");
+    document.getElementById("nextBtn").classList.add("hidden");
+    document.getElementById("showResultBtn").classList.remove("hidden");
+}
+
+document.getElementById("showResultBtn").onclick = () => {
+    let resultText = "";
+
+    if (mode === "imposter") {
+        if (current === imposterIndex) resultText = "IMPOSTER";
+        else resultText = assignedPlayer;
+    } else {
+        if (current === imposterIndex) resultText = fakePlayer;
+        else resultText = assignedPlayer;
+    }
+
+    document.getElementById("result").textContent = resultText;
+    document.getElementById("result").classList.remove("hidden");
+    document.getElementById("showResultBtn").classList.add("hidden");
+    document.getElementById("nextBtn").classList.remove("hidden");
+};
+
+document.getElementById("nextBtn").onclick = () => {
+    current++;
+    if (current > totalPlayers) {
+        document.getElementById("gameScreen").classList.add("hidden");
+        document.getElementById("endScreen").classList.remove("hidden");
+    } else {
+        showPlayer();
+    }
+};
+</script>
+
+</body>
+</html>
