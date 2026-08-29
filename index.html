@@ -77,6 +77,12 @@
         margin-bottom: 10px;
     }
 
+    .category-tag {
+        font-size: 0.8rem;
+        color: #aaa;
+        margin-top: 6px;
+    }
+
     @media (max-width: 500px) {
         .container {
             width: 90%;
@@ -117,6 +123,7 @@
         <div class="title" id="playerNumber"></div>
         <button id="showResultBtn">Show result</button>
         <div id="result" class="hidden"></div>
+        <div id="categoryTag" class="category-tag hidden"></div>
         <button id="nextBtn" class="hidden">Next Player</button>
     </div>
 </div>
@@ -126,41 +133,126 @@
 </div>
 
 <script>
-const players = [
-    "Cristiano Ronaldo", "Lionel Messi", "Kylian Mbappé", "Erling Haaland", "Neymar Jr",
-    "Robert Lewandowski", "Vinicius Jr", "Jude Bellingham", "Kevin De Bruyne", "Harry Kane",
-    "Mohamed Salah", "Sadio Mané", "Antoine Griezmann", "Luka Modric", "Toni Kroos",
-    "Phil Foden", "Bukayo Saka", "Cole Palmer", "Julian Alvarez", "Rodri",
-    "Achraf Hakimi", "Riyad Mahrez", "Sofiane Feghouli", "Ismaël Bennacer",
-    "Yacine Brahimi", "Saïd Benrahma", "Ramy Bensebaini", "Islam Slimani",
-    "Theo Hernandez", "Marcus Rashford", "Ousmane Dembélé", "João Félix",
-    "Ferran Torres", "Pedri", "Gavi", "Karim Benzema", "Marco Reus",
-    "Heung-min Son", "Bruno Fernandes", "Paulo Dybala", "Martin Ødegaard",
-    "Federico Valverde", "Declan Rice", "Joshua Kimmich", "Bernardo Silva",
-    "Gabriel Martinelli", "Randal Kolo Muani", "Victor Osimhen", "Lautaro Martinez",
-    "Raphael Varane", "Ngolo Kanté", "Casemiro", "Eduardo Camavinga", "Aurelien Tchouameni",
-    "Mason Mount", "Dominik Szoboszlai", "Trent Alexander-Arnold", "Andrew Robertson",
-    "Virgil van Dijk", "Alisson Becker", "Mike Maignan", "Jan Oblak", "Marc Ter Stegen",
-    "Sandro Tonali", "Hakan Çalhanoğlu", "Serge Gnabry", "Kingsley Coman", "Jamal Musiala",
-    "Timo Werner", "Nicolo Barella", "Leroy Sané", "Kai Havertz", "Diogo Jota",
-    "Riyad Mahrez", "Luis Diaz", "Jack Grealish", "Raheem Sterling", "Wilfried Zaha",
-    "Dusan Vlahovic", "Alexis Mac Allister", "Enzo Fernandez", "João Cancelo",
-    "Ruben Dias", "Matthijs de Ligt", "Dayot Upamecano", "Pau Torres", "Aymeric Laporte",
-    "Leandro Trossard", "Darwin Núñez", "Memphis Depay", "Christian Pulisic",
-    "Weston McKennie", "Mykhailo Mudryk", "Ivan Toney", "Alexander Isak",
-    "Chiesa", "Harry Maguire", "Jorginho", "Lucas Paquetá"
+// Players are grouped into clusters of genuinely similar players
+// (same position + similar playing style/era), so "Close Player" mode
+// only ever swaps in someone who actually resembles the real answer.
+const playerClusters = [
+    {
+        name: "Clinical Strikers",
+        players: ["Erling Haaland", "Robert Lewandowski", "Victor Osimhen", "Dusan Vlahovic",
+            "Romelu Lukaku", "Alvaro Morata", "Olivier Giroud", "Harry Kane",
+            "Darwin Núñez", "Mauro Icardi", "Andrea Belotti", "Wout Weghorst"]
+    },
+    {
+        name: "Dribbling Wingers",
+        players: ["Lionel Messi", "Neymar Jr", "Kylian Mbappé", "Vinícius Jr",
+            "Ousmane Dembélé", "Leroy Sané", "Rodrygo", "Luis Díaz",
+            "Mykhailo Mudryk", "Jack Grealish", "Rafael Leão", "Khvicha Kvaratskhelia"]
+    },
+    {
+        name: "Creative Attacking Midfielders",
+        players: ["Kevin De Bruyne", "Bruno Fernandes", "Martin Ødegaard", "Paulo Dybala",
+            "James Rodríguez", "Christian Eriksen", "Isco", "Philippe Coutinho",
+            "Florian Wirtz", "Cole Palmer", "Jack Wilshere", "Mesut Özil"]
+    },
+    {
+        name: "Deep-Lying Playmakers",
+        players: ["Luka Modrić", "Toni Kroos", "Andrés Iniesta", "Xavi Hernández",
+            "Frenkie de Jong", "Marco Verratti", "Bruno Guimarães", "Sergio Busquets",
+            "Xabi Alonso", "David Silva", "Thiago Alcântara"]
+    },
+    {
+        name: "Ball-Winning Midfielders",
+        players: ["N'Golo Kanté", "Casemiro", "Fabinho", "Fernandinho",
+            "Aurélien Tchouaméni", "Wilfred Ndidi", "Rodri", "Declan Rice",
+            "Marcelo Brozović", "Granit Xhaka", "Sergio Busquets Jr"]
+    },
+    {
+        name: "Box-to-Box Midfielders",
+        players: ["Jude Bellingham", "Federico Valverde", "Mason Mount", "Dominik Szoboszlai",
+            "Ryan Gravenberch", "Enzo Fernández", "Alexis Mac Allister", "Jorginho",
+            "Ilkay Gündoğan", "Leon Goretzka"]
+    },
+    {
+        name: "Elite Center Backs",
+        players: ["Virgil van Dijk", "Rúben Dias", "Sergio Ramos", "Kalidou Koulibaly",
+            "Marquinhos", "Matthijs de Ligt", "William Saliba", "Antonio Rüdiger",
+            "Milan Škriniar", "Éder Militão", "Gerard Piqué"]
+    },
+    {
+        name: "Attacking Fullbacks",
+        players: ["Trent Alexander-Arnold", "Achraf Hakimi", "Theo Hernández", "Alphonso Davies",
+            "João Cancelo", "Andrew Robertson", "Kyle Walker", "Dani Carvajal",
+            "Jordi Alba", "Ben Chilwell"]
+    },
+    {
+        name: "Elite Goalkeepers",
+        players: ["Alisson Becker", "Ederson", "Thibaut Courtois", "Manuel Neuer",
+            "Jan Oblak", "Marc-André ter Stegen", "Gianluigi Donnarumma", "Mike Maignan",
+            "David de Gea", "Yann Sommer"]
+    },
+    {
+        name: "Bundesliga Stars",
+        players: ["Thomas Müller", "Jamal Musiala", "Serge Gnabry", "Kai Havertz",
+            "Timo Werner", "Niclas Füllkrug", "Kingsley Coman", "Julian Brandt",
+            "Marcel Sabitzer", "Joshua Kimmich"]
+    },
+    {
+        name: "Legends of the Game",
+        players: ["Pelé", "Diego Maradona", "Zinédine Zidane", "Ronaldinho",
+            "Ronaldo Nazário", "Johan Cruyff", "Franz Beckenbauer", "George Best",
+            "Franco Baresi", "Michel Platini"]
+    },
+    {
+        name: "Premier League Icons",
+        players: ["Thierry Henry", "Steven Gerrard", "Frank Lampard", "Wayne Rooney",
+            "Didier Drogba", "Ryan Giggs", "Paul Scholes", "Roy Keane",
+            "Patrick Vieira", "Eric Cantona"]
+    },
+    {
+        name: "African Football Stars",
+        players: ["Mohamed Salah", "Sadio Mané", "Yaya Touré", "Samuel Eto'o",
+            "Wilfried Zaha", "Pierre-Emerick Aubameyang", "Sébastien Haller",
+            "Naby Keïta", "Thomas Partey", "André Onana", "Riyad Mahrez"]
+    },
+    {
+        name: "South American Stars",
+        players: ["Luis Suárez", "Radamel Falcao", "Arturo Vidal", "Alexis Sánchez",
+            "Edinson Cavani", "Ángel Di María", "Lautaro Martínez", "Julián Álvarez",
+            "Gabriel Jesus", "Gonzalo Higuaín"]
+    },
+    {
+        name: "Rising Young Stars",
+        players: ["Lamine Yamal", "Endrick", "Warren Zaïre-Emery", "Xavi Simons",
+            "Pedri", "Gavi", "João Félix", "Nico Williams",
+            "Kobbie Mainoo", "Bukayo Saka"]
+    },
+    {
+        name: "Direct Speedy Wingers",
+        players: ["Heung-min Son", "Raheem Sterling", "Marcus Rashford", "Phil Foden",
+            "Federico Chiesa", "Ivan Toney", "Alexander Isak", "Christian Pulisic",
+            "Weston McKennie", "Diogo Jota"]
+    }
 ];
+
+// Flatten all players into one list for Imposter mode
+const players = playerClusters.flatMap(c => c.players);
+
+function getClusterFor(player) {
+    return playerClusters.find(c => c.players.includes(player));
+}
+
+function getRandomPlayer(list) {
+    return list[Math.floor(Math.random() * list.length)];
+}
 
 let assignedPlayer = "";
 let fakePlayer = "";
+let assignedCategory = "";
 let current = 1;
 let totalPlayers = 0;
 let mode = "";
 let imposterIndex = 1;
-
-function getRandomPlayer() {
-    return players[Math.floor(Math.random() * players.length)];
-}
 
 document.getElementById("startBtn").onclick = () => {
     totalPlayers = parseInt(document.getElementById("numPlayers").value);
@@ -171,11 +263,19 @@ document.getElementById("startBtn").onclick = () => {
         return;
     }
 
-    assignedPlayer = getRandomPlayer();
+    assignedPlayer = getRandomPlayer(players);
+    const cluster = getClusterFor(assignedPlayer);
+    assignedCategory = cluster.name;
 
-    fakePlayer = getRandomPlayer();
-    while (fakePlayer === assignedPlayer) {
-        fakePlayer = getRandomPlayer();
+    if (mode === "close") {
+        // Pick the fake player from the SAME cluster as the real player,
+        // so it's always a genuinely similar player (same position/style).
+        const pool = cluster.players.filter(p => p !== assignedPlayer);
+        fakePlayer = getRandomPlayer(pool);
+    } else {
+        // Imposter mode doesn't need a fake player, but keep one assigned
+        // just in case, drawn from the whole pool.
+        fakePlayer = getRandomPlayer(players.filter(p => p !== assignedPlayer));
     }
 
     imposterIndex = Math.floor(Math.random() * totalPlayers) + 1;
@@ -190,6 +290,7 @@ function showPlayer() {
     document.getElementById("playerNumber").textContent =
         `Player ${current}`;
     document.getElementById("result").classList.add("hidden");
+    document.getElementById("categoryTag").classList.add("hidden");
     document.getElementById("nextBtn").classList.add("hidden");
     document.getElementById("showResultBtn").classList.remove("hidden");
 }
@@ -207,6 +308,12 @@ document.getElementById("showResultBtn").onclick = () => {
 
     document.getElementById("result").textContent = resultText;
     document.getElementById("result").classList.remove("hidden");
+
+    if (mode === "close" && resultText !== "IMPOSTER") {
+        document.getElementById("categoryTag").textContent = `(${assignedCategory})`;
+        document.getElementById("categoryTag").classList.remove("hidden");
+    }
+
     document.getElementById("showResultBtn").classList.add("hidden");
     document.getElementById("nextBtn").classList.remove("hidden");
 };
