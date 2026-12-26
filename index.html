@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -133,109 +134,178 @@
 </div>
 
 <script>
-// Players are grouped into clusters of genuinely similar players
-// (same position + similar playing style/era), so "Close Player" mode
-// only ever swaps in someone who actually resembles the real answer.
+
 const playerClusters = [
     {
         name: "Clinical Strikers",
-        players: ["Erling Haaland", "Robert Lewandowski", "Victor Osimhen", "Dusan Vlahovic",
-            "Romelu Lukaku", "Alvaro Morata", "Olivier Giroud", "Harry Kane",
-            "Darwin Núñez", "Mauro Icardi", "Andrea Belotti", "Wout Weghorst"]
+        players: [
+            "Erling Haaland", "Robert Lewandowski",
+            "Victor Osimhen", "Dusan Vlahovic",
+            "Romelu Lukaku", "Alvaro Morata",
+            "Olivier Giroud", "Harry Kane",
+            "Darwin Núñez", "Mauro Icardi",
+            "Andrea Belotti", "Wout Weghorst"
+        ]
     },
     {
         name: "Dribbling Wingers",
-        players: ["Lionel Messi", "Neymar Jr", "Kylian Mbappé", "Vinícius Jr",
-            "Ousmane Dembélé", "Leroy Sané", "Rodrygo", "Luis Díaz",
-            "Mykhailo Mudryk", "Jack Grealish", "Rafael Leão", "Khvicha Kvaratskhelia"]
+        players: [
+            "Lionel Messi", "Neymar Jr",
+            "Kylian Mbappé", "Vinícius Jr",
+            "Ousmane Dembélé", "Leroy Sané",
+            "Rodrygo", "Luis Díaz",
+            "Mykhailo Mudryk", "Jack Grealish",
+            "Rafael Leão", "Khvicha Kvaratskhelia"
+        ]
     },
     {
         name: "Creative Attacking Midfielders",
-        players: ["Kevin De Bruyne", "Bruno Fernandes", "Martin Ødegaard", "Paulo Dybala",
-            "James Rodríguez", "Christian Eriksen", "Isco", "Philippe Coutinho",
-            "Florian Wirtz", "Cole Palmer", "Jack Wilshere", "Mesut Özil"]
+        players: [
+            "Kevin De Bruyne", "Bruno Fernandes",
+            "Martin Ødegaard", "Paulo Dybala",
+            "James Rodríguez", "Christian Eriksen",
+            "Isco", "Philippe Coutinho",
+            "Florian Wirtz", "Cole Palmer",
+            "Jack Wilshere", "Mesut Özil"
+        ]
     },
     {
         name: "Deep-Lying Playmakers",
-        players: ["Luka Modrić", "Toni Kroos", "Andrés Iniesta", "Xavi Hernández",
-            "Frenkie de Jong", "Marco Verratti", "Bruno Guimarães", "Sergio Busquets",
-            "Xabi Alonso", "David Silva", "Thiago Alcântara"]
+        players: [
+            "Luka Modrić", "Toni Kroos",
+            "Andrés Iniesta", "Xavi Hernández",
+            "Frenkie de Jong", "Marco Verratti",
+            "Bruno Guimarães", "Sergio Busquets",
+            "Xabi Alonso", "David Silva",
+            "Thiago Alcântara"
+        ]
     },
     {
         name: "Ball-Winning Midfielders",
-        players: ["N'Golo Kanté", "Casemiro", "Fabinho", "Fernandinho",
-            "Aurélien Tchouaméni", "Wilfred Ndidi", "Rodri", "Declan Rice",
-            "Marcelo Brozović", "Granit Xhaka", "Sergio Busquets Jr"]
+        players: [
+            "N'Golo Kanté", "Casemiro",
+            "Fabinho", "Fernandinho",
+            "Aurélien Tchouaméni", "Wilfred Ndidi",
+            "Rodri", "Declan Rice",
+            "Marcelo Brozović", "Granit Xhaka",
+            "Sergio Busquets Jr"
+        ]
     },
     {
         name: "Box-to-Box Midfielders",
-        players: ["Jude Bellingham", "Federico Valverde", "Mason Mount", "Dominik Szoboszlai",
-            "Ryan Gravenberch", "Enzo Fernández", "Alexis Mac Allister", "Jorginho",
-            "Ilkay Gündoğan", "Leon Goretzka"]
+        players: [
+            "Jude Bellingham", "Federico Valverde",
+            "Mason Mount", "Dominik Szoboszlai",
+            "Ryan Gravenberch", "Enzo Fernández",
+            "Alexis Mac Allister", "Jorginho",
+            "Ilkay Gündoğan", "Leon Goretzka"
+        ]
     },
     {
         name: "Elite Center Backs",
-        players: ["Virgil van Dijk", "Rúben Dias", "Sergio Ramos", "Kalidou Koulibaly",
-            "Marquinhos", "Matthijs de Ligt", "William Saliba", "Antonio Rüdiger",
-            "Milan Škriniar", "Éder Militão", "Gerard Piqué"]
+        players: [
+            "Virgil van Dijk", "Rúben Dias",
+            "Sergio Ramos", "Kalidou Koulibaly",
+            "Marquinhos", "Matthijs de Ligt",
+            "William Saliba", "Antonio Rüdiger",
+            "Milan Škriniar", "Éder Militão",
+            "Gerard Piqué"
+        ]
     },
     {
         name: "Attacking Fullbacks",
-        players: ["Trent Alexander-Arnold", "Achraf Hakimi", "Theo Hernández", "Alphonso Davies",
-            "João Cancelo", "Andrew Robertson", "Kyle Walker", "Dani Carvajal",
-            "Jordi Alba", "Ben Chilwell"]
+        players: [
+            "Trent Alexander-Arnold", "Achraf Hakimi",
+            "Theo Hernández", "Alphonso Davies",
+            "João Cancelo", "Andrew Robertson",
+            "Kyle Walker", "Dani Carvajal",
+            "Jordi Alba", "Ben Chilwell"
+        ]
     },
     {
         name: "Elite Goalkeepers",
-        players: ["Alisson Becker", "Ederson", "Thibaut Courtois", "Manuel Neuer",
-            "Jan Oblak", "Marc-André ter Stegen", "Gianluigi Donnarumma", "Mike Maignan",
-            "David de Gea", "Yann Sommer"]
+        players: [
+            "Alisson Becker", "Ederson",
+            "Thibaut Courtois", "Manuel Neuer",
+            "Jan Oblak", "Marc-André ter Stegen",
+            "Gianluigi Donnarumma", "Mike Maignan",
+            "David de Gea", "Yann Sommer"
+        ]
     },
     {
         name: "Bundesliga Stars",
-        players: ["Thomas Müller", "Jamal Musiala", "Serge Gnabry", "Kai Havertz",
-            "Timo Werner", "Niclas Füllkrug", "Kingsley Coman", "Julian Brandt",
-            "Marcel Sabitzer", "Joshua Kimmich"]
+        players: [
+            "Thomas Müller", "Jamal Musiala",
+            "Serge Gnabry", "Kai Havertz",
+            "Timo Werner", "Niclas Füllkrug",
+            "Kingsley Coman", "Julian Brandt",
+            "Marcel Sabitzer", "Joshua Kimmich"
+        ]
     },
     {
         name: "Legends of the Game",
-        players: ["Pelé", "Diego Maradona", "Zinédine Zidane", "Ronaldinho",
-            "Ronaldo Nazário", "Johan Cruyff", "Franz Beckenbauer", "George Best",
-            "Franco Baresi", "Michel Platini"]
+        players: [
+            "Pelé", "Diego Maradona",
+            "Zinédine Zidane", "Ronaldinho",
+            "Ronaldo Nazário", "Johan Cruyff",
+            "Franz Beckenbauer", "George Best",
+            "Franco Baresi", "Michel Platini"
+        ]
     },
     {
         name: "Premier League Icons",
-        players: ["Thierry Henry", "Steven Gerrard", "Frank Lampard", "Wayne Rooney",
-            "Didier Drogba", "Ryan Giggs", "Paul Scholes", "Roy Keane",
-            "Patrick Vieira", "Eric Cantona"]
+        players: [
+            "Thierry Henry", "Steven Gerrard",
+            "Frank Lampard", "Wayne Rooney",
+            "Didier Drogba", "Ryan Giggs",
+            "Paul Scholes", "Roy Keane",
+            "Patrick Vieira", "Eric Cantona"
+        ]
     },
     {
         name: "African Football Stars",
-        players: ["Mohamed Salah", "Sadio Mané", "Yaya Touré", "Samuel Eto'o",
-            "Wilfried Zaha", "Pierre-Emerick Aubameyang", "Sébastien Haller",
-            "Naby Keïta", "Thomas Partey", "André Onana", "Riyad Mahrez"]
+        players: [
+            "Mohamed Salah", "Sadio Mané",
+            "Yaya Touré", "Samuel Eto'o",
+            "Wilfried Zaha", "Pierre-Emerick Aubameyang",
+            "Sébastien Haller", "Naby Keïta",
+            "Thomas Partey", "André Onana",
+            "Riyad Mahrez"
+        ]
     },
     {
         name: "South American Stars",
-        players: ["Luis Suárez", "Radamel Falcao", "Arturo Vidal", "Alexis Sánchez",
-            "Edinson Cavani", "Ángel Di María", "Lautaro Martínez", "Julián Álvarez",
-            "Gabriel Jesus", "Gonzalo Higuaín"]
+        players: [
+            "Luis Suárez", "Radamel Falcao",
+            "Arturo Vidal", "Alexis Sánchez",
+            "Edinson Cavani", "Ángel Di María",
+            "Lautaro Martínez", "Julián Álvarez",
+            "Gabriel Jesus", "Gonzalo Higuaín"
+        ]
     },
     {
         name: "Rising Young Stars",
-        players: ["Lamine Yamal", "Endrick", "Warren Zaïre-Emery", "Xavi Simons",
-            "Pedri", "Gavi", "João Félix", "Nico Williams",
-            "Kobbie Mainoo", "Bukayo Saka"]
+        players: [
+            "Lamine Yamal", "Endrick",
+            "Warren Zaïre-Emery", "Xavi Simons",
+            "Pedri", "Gavi", "João Félix",
+            "Nico Williams", "Kobbie Mainoo",
+            "Bukayo Saka"
+        ]
     },
     {
         name: "Direct Speedy Wingers",
-        players: ["Heung-min Son", "Raheem Sterling", "Marcus Rashford", "Phil Foden",
-            "Federico Chiesa", "Ivan Toney", "Alexander Isak", "Christian Pulisic",
-            "Weston McKennie", "Diogo Jota"]
+        players: [
+            "Heung-min Son", "Raheem Sterling",
+            "Marcus Rashford", "Phil Foden",
+            "Federico Chiesa", "Ivan Toney",
+            "Alexander Isak", "Christian Pulisic",
+            "Weston McKennie", "Diogo Jota"
+        ]
     }
 ];
 
-// Flatten all players into one list for Imposter mode
+// Combine all football players into one list
 const players = playerClusters.flatMap(c => c.players);
 
 function getClusterFor(player) {
@@ -246,6 +316,40 @@ function getRandomPlayer(list) {
     return list[Math.floor(Math.random() * list.length)];
 }
 
+// Improved randomness using a shuffle bag
+function getRandomImposter(totalPlayers) {
+    const key = `imposterBag_${totalPlayers}`;
+
+    let bag = JSON.parse(
+        sessionStorage.getItem(key) || "[]"
+    );
+
+    // Create a new shuffled bag when everyone
+    // has been selected once
+    if (bag.length === 0) {
+
+        bag = Array.from(
+            { length: totalPlayers },
+            (_, i) => i + 1
+        );
+
+        // Fisher-Yates shuffle
+        for (let i = bag.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+
+            [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+    }
+
+    // Select and remove one player from the bag
+    const imposter = bag.pop();
+
+    // Save remaining players for future games
+    sessionStorage.setItem(key, JSON.stringify(bag));
+
+    return imposter;
+}
+
 let assignedPlayer = "";
 let fakePlayer = "";
 let assignedCategory = "";
@@ -254,79 +358,148 @@ let totalPlayers = 0;
 let mode = "";
 let imposterIndex = 1;
 
+// Start game
 document.getElementById("startBtn").onclick = () => {
-    totalPlayers = parseInt(document.getElementById("numPlayers").value);
+
+    totalPlayers = Number(
+        document.getElementById("numPlayers").value
+    );
+
     mode = document.getElementById("gameMode").value;
 
-    if (totalPlayers < 3) {
-        alert("Minimum 3 players!");
+    // Validate number of players
+    if (!Number.isInteger(totalPlayers) || totalPlayers < 3) {
+        alert("Enter a valid number of players! Minimum 3.");
         return;
     }
 
+    current = 1;
+
+    // Select a random football player
     assignedPlayer = getRandomPlayer(players);
+
     const cluster = getClusterFor(assignedPlayer);
+
     assignedCategory = cluster.name;
 
     if (mode === "close") {
-        // Pick the fake player from the SAME cluster as the real player,
-        // so it's always a genuinely similar player (same position/style).
-        const pool = cluster.players.filter(p => p !== assignedPlayer);
+
+        // Select a similar football player
+        // from the same category
+        const pool = cluster.players.filter(
+            p => p !== assignedPlayer
+        );
+
         fakePlayer = getRandomPlayer(pool);
+
     } else {
-        // Imposter mode doesn't need a fake player, but keep one assigned
-        // just in case, drawn from the whole pool.
-        fakePlayer = getRandomPlayer(players.filter(p => p !== assignedPlayer));
+
+        fakePlayer = getRandomPlayer(
+            players.filter(p => p !== assignedPlayer)
+        );
+
     }
 
-    imposterIndex = Math.floor(Math.random() * totalPlayers) + 1;
+    // Use improved imposter selection
+    imposterIndex = getRandomImposter(totalPlayers);
 
-    document.getElementById("setupScreen").classList.add("hidden");
-    document.getElementById("gameScreen").classList.remove("hidden");
+    document.getElementById("setupScreen")
+        .classList.add("hidden");
+
+    document.getElementById("gameScreen")
+        .classList.remove("hidden");
 
     showPlayer();
 };
 
+// Display the current player
 function showPlayer() {
+
     document.getElementById("playerNumber").textContent =
         `Player ${current}`;
-    document.getElementById("result").classList.add("hidden");
-    document.getElementById("categoryTag").classList.add("hidden");
-    document.getElementById("nextBtn").classList.add("hidden");
-    document.getElementById("showResultBtn").classList.remove("hidden");
+
+    document.getElementById("result").textContent = "";
+    document.getElementById("categoryTag").textContent = "";
+
+    document.getElementById("result")
+        .classList.add("hidden");
+
+    document.getElementById("categoryTag")
+        .classList.add("hidden");
+
+    document.getElementById("nextBtn")
+        .classList.add("hidden");
+
+    document.getElementById("showResultBtn")
+        .classList.remove("hidden");
 }
 
+// Reveal player's secret result
 document.getElementById("showResultBtn").onclick = () => {
+
     let resultText = "";
 
     if (mode === "imposter") {
-        if (current === imposterIndex) resultText = "IMPOSTER";
-        else resultText = assignedPlayer;
+
+        if (current === imposterIndex) {
+            resultText = "IMPOSTER";
+        } else {
+            resultText = assignedPlayer;
+        }
+
     } else {
-        if (current === imposterIndex) resultText = fakePlayer;
-        else resultText = assignedPlayer;
+
+        if (current === imposterIndex) {
+            resultText = fakePlayer;
+        } else {
+            resultText = assignedPlayer;
+        }
+
     }
 
-    document.getElementById("result").textContent = resultText;
-    document.getElementById("result").classList.remove("hidden");
+    document.getElementById("result").textContent =
+        resultText;
+
+    document.getElementById("result")
+        .classList.remove("hidden");
 
     if (mode === "close" && resultText !== "IMPOSTER") {
-        document.getElementById("categoryTag").textContent = `(${assignedCategory})`;
-        document.getElementById("categoryTag").classList.remove("hidden");
+
+        document.getElementById("categoryTag").textContent =
+            `(${assignedCategory})`;
+
+        document.getElementById("categoryTag")
+            .classList.remove("hidden");
+
     }
 
-    document.getElementById("showResultBtn").classList.add("hidden");
-    document.getElementById("nextBtn").classList.remove("hidden");
+    document.getElementById("showResultBtn")
+        .classList.add("hidden");
+
+    document.getElementById("nextBtn")
+        .classList.remove("hidden");
 };
 
+// Move to the next player
 document.getElementById("nextBtn").onclick = () => {
+
     current++;
+
     if (current > totalPlayers) {
-        document.getElementById("gameScreen").classList.add("hidden");
-        document.getElementById("endScreen").classList.remove("hidden");
+
+        document.getElementById("gameScreen")
+            .classList.add("hidden");
+
+        document.getElementById("endScreen")
+            .classList.remove("hidden");
+
     } else {
+
         showPlayer();
+
     }
 };
+
 </script>
 
 </body>
